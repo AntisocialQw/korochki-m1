@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Регистрация</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Регистрация (Родитель)</h2>
+        <form id="registerForm">
+            <input type="text" id="login" placeholder="Логин (лат+цифры, мин 6)" required><br>
+            <input type="password" id="password" placeholder="Пароль (мин 8 символов)" required><br>
+            <input type="text" id="full_name" placeholder="Ваше ФИО (только русские буквы)" required><br>
+            <input type="text" id="phone" placeholder="Телефон 8(XXX)XXX-XX-XX" required><br>
+            <input type="email" id="email" placeholder="Email" required><br>
+            <label>Ваша дата рождения (родитель):</label>
+            <input type="date" id="birth_date" required><br>
+            <button type="submit">Зарегистрироваться</button>
+        </form>
+        <p>Уже есть аккаунт? <a href="/login">Войти</a></p>
+    </div>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const userData = {
+                login: document.getElementById('login').value,
+                password: document.getElementById('password').value,
+                full_name: document.getElementById('full_name').value,
+                phone: document.getElementById('phone').value,
+                email: document.getElementById('email').value,
+                birth_date: document.getElementById('birth_date').value
+            };
+            const res = await fetch('/api/register', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(userData)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                alert('Регистрация успешна! Теперь войдите.');
+                window.location.href = '/login';
+            } else {
+                alert('Ошибка: ' + data.error);
+            }
+        });
+    </script>
+</body>
+</html>

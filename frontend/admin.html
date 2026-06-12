@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Панель администратора</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Администрирование заявок</h2>
+        <button onclick="logout()">Выйти</button>
+        <table border="1" width="100%" id="adminTable">
+            <thead><tr><th>ID</th><th>Родитель</th><th>Ребенок</th><th>Курс</th><th>Дата</th><th>Статус</th><th>Действие</th></tr></thead>
+            <tbody id="adminBody"></tbody>
+        </table>
+    </div>
+    <script>
+        if (sessionStorage.getItem('role_id') !== '1') window.location.href = '/login';
+        
+        async function loadApps() {
+            const res = await fetch('/api/admin/applications');
+            const apps = await res.json();
+            const tbody = document.getElementById('adminBody');
+            tbody.innerHTML = apps.map(app => `
+                <tr>
+                    <td>${app.id}</td>
+                    <td>${app.user_login}</td>
+                    <td>${app.child_name}</td>
+                    <td>${app.course_name}</td>
+                    <td>${app.start_date}</td>
+                    <td id="status-${app.id}">${app.status}</td>
+                    <td>
+                        <select id="select-${app.id}" onchange="changeStatus(${app.id}, this.value)">
+                            <option value="1">Новая</option>
+                            <option value="2">Идёт обучение</option>
+                            <option value="3">Обучение завершено</option>
+                        </select>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        async function changeStatus(appId, statusId) {
+            const res = await fetch(`/api/admin/applications/${appId}/status`, {
+                method: 'PATCH',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({status_id: parseInt(statusId)})
+            });
+            if (res.ok) {
+                const statusText = {1:'Новая',2:'Идёт обучение',3:'Обучение завершено'}[statusId];
+                document.getElementById(`status-${appId}`).innerText = statusText;
+                alert('Статус обновлен');
+            } else {
+                alert('Ошибка');
+            }
+        }
+        
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = '/login';
+        }
+        
+        loadApps();
+    </script>
+</body>
+</html>

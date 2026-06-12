@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Создание заявки</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Записать ребенка на курс</h2>
+        <form id="appForm">
+            <label>Ребенок:</label>
+            <select id="child_id" required></select><br>
+            <input type="text" id="course_name" placeholder="Название курса" required><br>
+            <label>Дата начала:</label>
+            <input type="date" id="start_date" required><br>
+            <label>Способ оплаты:</label>
+            <select id="payment_method_id">
+                <option value="1">Наличные</option>
+                <option value="2">Банковская карта</option>
+                <option value="3">Онлайн перевод</option>
+            </select><br>
+            <button type="submit">Отправить заявку</button>
+        </form>
+        <a href="/applications">Назад к заявкам</a>
+    </div>
+    <script>
+        const userId = sessionStorage.getItem('user_id');
+        if (!userId) window.location.href = '/login';
+        
+        // Загружаем детей в select
+        fetch(`/api/users/${userId}/children`)
+            .then(res => res.json())
+            .then(children => {
+                const select = document.getElementById('child_id');
+                select.innerHTML = children.map(c => `<option value="${c.id}">${c.full_name} (${c.age} лет)</option>`).join('');
+            });
+        
+        document.getElementById('appForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                user_id: parseInt(userId),
+                child_id: parseInt(document.getElementById('child_id').value),
+                course_name: document.getElementById('course_name').value,
+                start_date: document.getElementById('start_date').value,
+                payment_method_id: parseInt(document.getElementById('payment_method_id').value)
+            };
+            const res = await fetch('/api/applications', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            if (res.ok) {
+                alert('Заявка создана!');
+                window.location.href = '/applications';
+            } else {
+                const err = await res.json();
+                alert('Ошибка: ' + err.error);
+            }
+        });
+    </script>
+</body>
+</html>

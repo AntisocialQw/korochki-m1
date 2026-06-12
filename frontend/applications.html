@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Мои заявки</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Мои заявки на курсы</h2>
+        <a href="/create_application"><button>Новая заявка</button></a>
+        <a href="#" onclick="logout()"><button>Выйти</button></a>
+        
+        <h3>Мои дети</h3>
+        <div id="childrenList"></div>
+        <hr>
+        
+        <h3>Заявки</h3>
+        <table border="1" width="100%" id="appsTable">
+            <thead><tr><th>Ребенок</th><th>Курс</th><th>Дата начала</th><th>Оплата</th><th>Статус</th></tr></thead>
+            <tbody id="appsBody"></tbody>
+        </table>
+    </div>
+    <script>
+        const userId = sessionStorage.getItem('user_id');
+        if (!userId) window.location.href = '/login';
+
+        async function loadData() {
+            // Загрузка детей
+            const childrenRes = await fetch(`/api/users/${userId}/children`);
+            const children = await childrenRes.json();
+            const childrenDiv = document.getElementById('childrenList');
+            childrenDiv.innerHTML = '<ul>' + children.map(c => `<li>${c.full_name} (${c.age} лет)</li>`).join('') + '</ul>';
+            
+            // Загрузка заявок
+            const appsRes = await fetch(`/api/applications/my?user_id=${userId}`);
+            const apps = await appsRes.json();
+            const tbody = document.getElementById('appsBody');
+            tbody.innerHTML = apps.map(app => `
+                <tr>
+                    <td>${app.child_name}</td>
+                    <td>${app.course_name}</td>
+                    <td>${app.start_date}</td>
+                    <td>${app.payment_method}</td>
+                    <td>${app.status}</td>
+                </tr>
+            `).join('');
+        }
+        
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = '/login';
+        }
+        
+        loadData();
+    </script>
+</body>
+</html>
